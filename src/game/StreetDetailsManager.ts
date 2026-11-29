@@ -488,37 +488,49 @@ export class StreetDetailsManager {
     }
 
     const trunkInst = new THREE.InstancedMesh(
-      new THREE.CylinderGeometry(0.22, 0.36, 4.2, 7),
-      new THREE.MeshStandardMaterial({ color: 0x6b4c35, roughness: 0.92 }),
+      new THREE.CylinderGeometry(0.18, 0.44, 4.4, 9),
+      new THREE.MeshStandardMaterial({ color: 0x523b28, roughness: 0.94 }),
       treeSpots.length
     );
     trunkInst.castShadow = true;
+    trunkInst.receiveShadow = true;
 
     const canopyInst = new THREE.InstancedMesh(
-      new THREE.DodecahedronGeometry(2.3, 1),
-      new THREE.MeshStandardMaterial({ color: 0x3b7a38, roughness: 0.82 }),
-      treeSpots.length * 2
+      new THREE.IcosahedronGeometry(1.55, 2),
+      new THREE.MeshStandardMaterial({ color: 0x2f6832, roughness: 0.88 }),
+      treeSpots.length * 5
     );
     canopyInst.castShadow = true;
+    canopyInst.receiveShadow = true;
+
+    const subOffsets: [number, number, number, number][] = [
+      [0.0, 4.7, 0.0, 1.12],
+      [1.15, 4.1, 0.65, 0.88],
+      [-1.05, 4.2, -0.7, 0.92],
+      [0.45, 4.0, -1.15, 0.82],
+      [-0.65, 5.2, 0.55, 0.76],
+    ];
 
     treeSpots.forEach(([x, z], i) => {
       const y = getGroundHeight(x, z);
-      const s = 0.8 + (i % 5) * 0.14;
-      dummy.position.set(x, y + 2.0 * s, z);
-      dummy.rotation.set(0, i * 0.9, 0);
-      dummy.scale.setScalar(s);
+      const s = 0.82 + (i % 5) * 0.14;
+      dummy.position.set(x, y + 2.1 * s, z);
+      dummy.rotation.set(((i % 3) - 1) * 0.06, i * 1.15, ((i % 2) - 0.5) * 0.06);
+      dummy.scale.set(s, s, s);
       dummy.updateMatrix();
       trunkInst.setMatrixAt(i, dummy.matrix);
 
-      dummy.position.set(x, y + 4.4 * s, z);
-      dummy.scale.set(s * 1.1, s * 0.85, s * 1.1);
-      dummy.updateMatrix();
-      canopyInst.setMatrixAt(i * 2, dummy.matrix);
-
-      dummy.position.set(x + 0.7 * s, y + 3.8 * s, z - 0.5 * s);
-      dummy.scale.set(s * 0.75, s * 0.7, s * 0.75);
-      dummy.updateMatrix();
-      canopyInst.setMatrixAt(i * 2 + 1, dummy.matrix);
+      for (let c = 0; c < 5; c++) {
+        const [ox, oy, oz, cs] = subOffsets[c];
+        const ang = i * 0.85;
+        const rx = ox * Math.cos(ang) - oz * Math.sin(ang);
+        const rz = ox * Math.sin(ang) + oz * Math.cos(ang);
+        dummy.position.set(x + rx * s, y + oy * s, z + rz * s);
+        dummy.rotation.set(c * 0.5, i + c, c * 0.3);
+        dummy.scale.set(s * cs * 1.18, s * cs * 0.72, s * cs * 1.08);
+        dummy.updateMatrix();
+        canopyInst.setMatrixAt(i * 5 + c, dummy.matrix);
+      }
     });
     this.group.add(trunkInst);
     this.group.add(canopyInst);

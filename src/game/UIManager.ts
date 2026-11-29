@@ -205,7 +205,7 @@ export class UIManager {
     document.getElementById('btn-play-sub')!.textContent = hasSave
       ? 'Continue Your Story'
       : 'Start New Story';
-    document.getElementById('menu-stat-districts')!.textContent = `${districts} / 12`;
+    document.getElementById('menu-stat-districts')!.textContent = `${districts} / 16`;
     document.getElementById('menu-stat-secrets')!.textContent = `${secrets} / 16`;
     document.getElementById('menu-stat-missions')!.textContent = `${missions} / 5`;
     document.getElementById('menu-stat-cash')!.textContent = `$${cash.toLocaleString()}`;

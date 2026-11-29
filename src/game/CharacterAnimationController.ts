@@ -322,6 +322,16 @@ export function buildHumanoidRig(appearance: HumanoidAppearance): HumanoidRig {
   buckle.position.set(0, 0.085, 0.114);
   hips.add(buckle);
 
+  for (const side of [-1, 1]) {
+    const pocket = new THREE.Mesh(
+      new THREE.BoxGeometry(0.085, 0.082, 0.014),
+      pantsMat
+    );
+    pocket.position.set(side * 0.072, 0.01, -0.112);
+    pocket.rotation.y = side * -0.14;
+    hips.add(pocket);
+  }
+
   // Spine & Seamless V-Tapered Athletic Torso
   const spine = new THREE.Group();
   spine.position.y = 0.09;
@@ -587,8 +597,15 @@ export function buildHumanoidRig(appearance: HumanoidAppearance): HumanoidRig {
     shoeUpper.castShadow = true;
     shoeGroup.add(shoeUpper);
 
-    const sole = new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.058, 0.026, 14), soleMat);
-    sole.scale.set(0.88, 1, 1.88);
+    const heelCounter = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.048, 0.052, 0.058, 12, 1, false, Math.PI * 0.55, Math.PI * 0.9),
+      new THREE.MeshStandardMaterial({ color: 0x202731, roughness: 0.65 })
+    );
+    heelCounter.position.set(0, 0.028, -0.064);
+    shoeGroup.add(heelCounter);
+
+    const sole = new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.06, 0.028, 14), soleMat);
+    sole.scale.set(0.88, 1, 1.9);
     sole.position.y = -0.018;
     shoeGroup.add(sole);
 

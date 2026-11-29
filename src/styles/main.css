@@ -490,6 +490,7 @@ html, body, #game-root {
 
 /* Crosshair & Camera */
 .crosshair {
+  display: none;
   position: absolute;
   top: 50%;
   left: 50%;

@@ -132,18 +132,32 @@ export class MissionManager {
       },
     ];
 
-    const pillarGeo = new THREE.CylinderGeometry(1.1, 1.1, 6, 16, 1, true);
+    const ringGeo = new THREE.RingGeometry(1.1, 1.45, 32);
+    ringGeo.rotateX(-Math.PI * 0.5);
+    const podiumGeo = new THREE.CylinderGeometry(0.1, 0.14, 1.15, 10);
+    const diamondGeo = new THREE.OctahedronGeometry(0.32, 0);
+    const podiumMat = new THREE.MeshStandardMaterial({ color: 0x222831, metalness: 0.78, roughness: 0.3 });
+
     for (const m of this.missions) {
-      const mat = new THREE.MeshBasicMaterial({
+      const mat = new THREE.MeshStandardMaterial({
         color: 0xffb84d,
-        transparent: true,
-        opacity: 0.42,
+        emissive: 0xff9d2e,
+        emissiveIntensity: 1.6,
         side: THREE.DoubleSide,
       });
-      const pillar = new THREE.Mesh(pillarGeo, mat);
-      pillar.position.set(m.startPos.x, m.startPos.y + 3, m.startPos.z);
-      this.beaconGroup.add(pillar);
-      this.startPillars.set(m.id, pillar);
+
+      const groundRing = new THREE.Mesh(ringGeo, mat);
+      groundRing.position.set(m.startPos.x, m.startPos.y + 0.06, m.startPos.z);
+      this.beaconGroup.add(groundRing);
+
+      const post = new THREE.Mesh(podiumGeo, podiumMat);
+      post.position.set(m.startPos.x, m.startPos.y + 0.58, m.startPos.z + 1.45);
+      this.beaconGroup.add(post);
+
+      const marker = new THREE.Mesh(diamondGeo, mat);
+      marker.position.set(m.startPos.x, m.startPos.y + 1.45, m.startPos.z + 1.45);
+      this.beaconGroup.add(marker);
+      this.startPillars.set(m.id, marker);
 
       this.interactables.push({
         id: m.id,

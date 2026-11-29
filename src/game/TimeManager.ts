@@ -50,7 +50,7 @@ export class TimeManager {
       timeSec: { value: 0 },
     };
 
-    const skyGeo = new THREE.SphereGeometry(2250, 32, 22);
+    const skyGeo = new THREE.SphereGeometry(3950, 32, 22);
     const skyMat = new THREE.ShaderMaterial({
       uniforms: this.skyUniforms,
       side: THREE.BackSide,

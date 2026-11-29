@@ -11,9 +11,9 @@ export class MapUI {
   private worldCtx: CanvasRenderingContext2D;
 
   public waypoint: { x: number; z: number } | null = null;
-  private panX = 0;
-  private panZ = 0;
-  private zoom = 0.62;
+  private panX = 240;
+  private panZ = -60;
+  private zoom = 0.28;
   private dragging = false;
   private dragMoved = false;
   private lastX = 0;
@@ -64,7 +64,7 @@ export class MapUI {
       (e) => {
         e.preventDefault();
         const factor = e.deltaY < 0 ? 1.14 : 0.88;
-        this.zoom = Math.max(0.22, Math.min(2.6, this.zoom * factor));
+        this.zoom = Math.max(0.11, Math.min(2.6, this.zoom * factor));
       },
       { passive: false }
     );
@@ -96,15 +96,27 @@ export class MapUI {
       (wz - playerPos.z) * scale,
     ];
 
-    // Landmass block + Ocean Keys Island
+    // Landmass blocks: Mainland + Bayou/Mountains + Speedway + Ocean Keys + Key Sunhaven
+    ctx.fillStyle = '#203240';
     const [lx1, lz1] = toMini(-210, -620);
     const [lx2, lz2] = toMini(555, 360);
-    ctx.fillStyle = '#203240';
     ctx.fillRect(lx1, lz1, lx2 - lx1, lz2 - lz1);
+
+    const [bxN1, bzN1] = toMini(-1420, -1820);
+    const [bxN2, bzN2] = toMini(1120, -620);
+    ctx.fillRect(bxN1, bzN1, bxN2 - bxN1, bzN2 - bzN1);
+
+    const [sx1, sz1] = toMini(1030, -1240);
+    const [sx2, sz2] = toMini(1920, -300);
+    ctx.fillRect(sx1, sz1, sx2 - sx1, sz2 - sz1);
 
     const [ox1, oz1] = toMini(690, -410);
     const [ox2, oz2] = toMini(940, 410);
     ctx.fillRect(ox1, oz1, ox2 - ox1, oz2 - oz1);
+
+    const [kx1, kz1] = toMini(1140, 940);
+    const [kx2, kz2] = toMini(1860, 1780);
+    ctx.fillRect(kx1, kz1, kx2 - kx1, kz2 - kz1);
 
     // Beach strips
     const [bx1, bz1] = toMini(-265, -360);
@@ -153,6 +165,15 @@ export class MapUI {
       ctx.lineTo(x1, z2);
       ctx.stroke();
     }
+    // Overseas South Bridge + Speedway North Bridge
+    const [ov1x, ov1z] = toMini(815, 400);
+    const [, ov2z] = toMini(815, 1175);
+    const [ov3x] = toMini(1490, 1175);
+    ctx.beginPath();
+    ctx.moveTo(ov1x, ov1z);
+    ctx.lineTo(ov1x, ov2z);
+    ctx.lineTo(ov3x, ov2z);
+    ctx.stroke();
 
     // Enterable buildings
     ctx.fillStyle = '#1fd1c5';
@@ -233,14 +254,18 @@ export class MapUI {
     ctx.scale(this.zoom, this.zoom);
     ctx.translate(-this.panX, -this.panZ);
 
-    // Mainland & Ocean Keys Island landmass
+    // Mega World Landmasses (Mainland + Bayou + Mountains + Speedway + Ocean Keys + Key Sunhaven)
     ctx.fillStyle = '#1b2c38';
     ctx.fillRect(-210, -620, 765, 980);
+    ctx.fillRect(-1420, -1820, 2540, 1200);
+    ctx.fillRect(1030, -1240, 890, 940);
     ctx.fillRect(690, -410, 250, 820);
+    ctx.fillRect(1140, 940, 720, 840);
     // Beaches
     ctx.fillStyle = '#b99f72';
     ctx.fillRect(-265, -360, 60, 610);
     ctx.fillRect(855, -400, 75, 800);
+    ctx.fillRect(1740, 960, 100, 800);
     // Secret Island
     ctx.beginPath();
     ctx.arc(-520, 120, 70, 0, Math.PI * 2);
@@ -288,6 +313,22 @@ export class MapUI {
       ctx.lineTo(ox, 400);
       ctx.stroke();
     }
+    // Bayou North Highway, Speedway Causeway, Speedway Oval, & Overseas Highway Bridge
+    ctx.beginPath();
+    ctx.moveTo(-240, -620);
+    ctx.lineTo(-240, -1550);
+    ctx.moveTo(390, -420);
+    ctx.lineTo(1080, -420);
+    ctx.moveTo(815, 400);
+    ctx.lineTo(815, 1175);
+    ctx.lineTo(1740, 1175);
+    ctx.moveTo(1480, 1080);
+    ctx.lineTo(1480, 1650);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.ellipse(1480, -760, 285, 215, 0, 0, Math.PI * 2);
+    ctx.stroke();
 
     // District names
     ctx.font = 'bold 16px Inter, sans-serif';

@@ -17,7 +17,11 @@ export type DistrictId =
   | 'harbor_port'
   | 'emerald_hills'
   | 'central_park'
-  | 'secret_island';
+  | 'secret_island'
+  | 'everglades_bayou'
+  | 'sunset_peak'
+  | 'speedway'
+  | 'key_sunhaven';
 
 export interface DistrictDef {
   id: DistrictId;

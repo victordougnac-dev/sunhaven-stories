@@ -20,6 +20,10 @@ export const DISTRICTS: DistrictDef[] = [
   { id: 'airport', name: 'Sunhaven Int. Airport', bounds: { minX: 305, maxX: 575, minZ: -70, maxZ: 360 }, color: '#7ed6df' },
   { id: 'emerald_hills', name: 'Wynwood & Emerald Hills', bounds: { minX: -240, maxX: 390, minZ: -640, maxZ: -245 }, color: '#6ab04c' },
   { id: 'secret_island', name: 'Ocean Keys & Coral Cove', bounds: { minX: 650, maxX: 980, minZ: -450, maxZ: 450 }, color: '#ff7979' },
+  { id: 'everglades_bayou', name: 'Cypress Bayou Wetlands', bounds: { minX: -1450, maxX: 200, minZ: -1850, maxZ: -645 }, color: '#2ecc71' },
+  { id: 'sunset_peak', name: 'Sunset Peak Mountains', bounds: { minX: 205, maxX: 1120, minZ: -1850, maxZ: -645 }, color: '#a29bfe' },
+  { id: 'speedway', name: 'Sunhaven Speedway', bounds: { minX: 1020, maxX: 1940, minZ: -1260, maxZ: -280 }, color: '#ff9f43' },
+  { id: 'key_sunhaven', name: 'Key Sunhaven Resort', bounds: { minX: 1120, maxX: 1880, minZ: 920, maxZ: 1820 }, color: '#00d2d3' },
 ];
 
 export interface TrafficSignalState {
@@ -66,6 +70,44 @@ export class WorldManager {
   }
 
   getGroundHeight(x: number, z: number): number {
+    // Seven-Mile Overseas Highway Causeway Bridges (South x=815 z=[400..1185], East z=1175 x=[805..1240])
+    if (Math.abs(x - 815) < 10.5 && z >= 395 && z <= 1185) {
+      const span = THREE.MathUtils.clamp((z - 395) / 790, 0, 1);
+      return 0.25 + Math.sin(span * Math.PI) * 5.2;
+    }
+    if (Math.abs(z - 1175) < 10.5 && x >= 805 && x <= 1240) {
+      const span = THREE.MathUtils.clamp((x - 805) / 435, 0, 1);
+      return 0.25 + Math.sin(span * Math.PI) * 4.5;
+    }
+
+    // Northern Speedway Causeway Bridge (x in [400..1080], z = -420)
+    if (Math.abs(z + 420) < 10.5 && x >= 390 && x <= 1080) {
+      const span = THREE.MathUtils.clamp((x - 390) / 690, 0, 1);
+      return 0.35 + Math.sin(span * Math.PI) * 5.8;
+    }
+
+    // Key Sunhaven Tropical Resort Island (Southeast: x in [1140..1860], z in [940..1780])
+    if (x >= 1140 && x <= 1860 && z >= 940 && z <= 1780) {
+      const edgeX = Math.min(x - 1140, 1860 - x);
+      const edgeZ = Math.min(z - 940, 1780 - z);
+      const edge = Math.min(edgeX, edgeZ);
+      if (edge < 70) {
+        return THREE.MathUtils.lerp(-5.2, 0.35, THREE.MathUtils.clamp(edge / 70, 0, 1));
+      }
+      return 0.35;
+    }
+
+    // Sunhaven International Speedway Plateau (Northeast: x in [1030..1920], z in [-1240..-300])
+    if (x >= 1030 && x <= 1920 && z >= -1240 && z <= -300) {
+      const edgeX = Math.min(x - 1030, 1920 - x);
+      const edgeZ = Math.min(z + 1240, -300 - z);
+      const edge = Math.min(edgeX, edgeZ);
+      if (edge < 55) {
+        return THREE.MathUtils.lerp(-4.8, 0.35, THREE.MathUtils.clamp(edge / 55, 0, 1));
+      }
+      return 0.35;
+    }
+
     // Venetian Coastal Causeway Bridges connecting Mainland to Ocean Keys Island (z = -120 and z = 350)
     if (x >= 520 && x <= 715) {
       for (const bz of [-120, 350]) {
@@ -119,7 +161,36 @@ export class WorldManager {
       }
     }
 
-    // Ocean & Beach slope on West side
+    // Everglades Cypress Bayou Wetlands & Boardwalk Highway (z in [-1820..-630], x in [-1420..200])
+    if (z < -620 && z >= -1840 && x >= -1420 && x <= 200) {
+      // Northbound Bayou Plank Road at x = -240 & Route x = 60
+      if (Math.abs(x + 240) < 9) return 1.15;
+      if (Math.abs(x - 60) < 9) return 1.25;
+      // Winding bayou water channels
+      const riverCenter = -580 + Math.sin(z * 0.0085) * 260;
+      if (Math.abs(x - riverCenter) < 48) {
+        return -2.2;
+      }
+      const edgeW = THREE.MathUtils.clamp((x + 1420) / 110, 0, 1);
+      const edgeN = THREE.MathUtils.clamp((z + 1840) / 110, 0, 1);
+      const h = 0.4 + Math.sin(x * 0.014) * Math.cos(z * 0.014) * 1.4;
+      return THREE.MathUtils.lerp(-5.5, h, Math.min(edgeW, edgeN));
+    }
+
+    // Sunset Peak Alpine Mountain Range (z in [-1840..-620], x in [200..1120])
+    if (z < -620 && z >= -1840 && x > 200 && x <= 1120) {
+      const roadDist = Math.abs(x - (420 + Math.sin(z * 0.009) * 140));
+      const northT = THREE.MathUtils.clamp((-620 - z) / 850, 0, 1);
+      const eastMask = THREE.MathUtils.clamp((1120 - x) / 160, 0, 1);
+      const ridge =
+        (northT * 58 + Math.sin(x * 0.012) * 10 + Math.cos(z * 0.011) * 9) * eastMask;
+      if (roadDist < 12) {
+        return Math.max(0.4, northT * 42 * eastMask);
+      }
+      return Math.max(0.25, ridge);
+    }
+
+    // Ocean & Beach slope on West side (south of bayou)
     if (x < -205) {
       const t = THREE.MathUtils.clamp((-205 - x) / 110, 0, 1);
       return THREE.MathUtils.lerp(0.15, -6.5, t);
@@ -142,7 +213,7 @@ export class WorldManager {
       return 0.15;
     }
 
-    // Emerald Hills mountain region in the far North
+    // Emerald Hills mountain region in North (z in [-620..-370])
     if (z < -370 && x > -210 && x < 420) {
       const northT = THREE.MathUtils.clamp((-370 - z) / 240, 0, 1);
       const ridge =
@@ -172,6 +243,7 @@ export class WorldManager {
   }
 
   getSurfaceType(x: number, z: number): SurfaceType {
+    if (z < -620 && Math.abs(x + 240) < 9) return 'wood';
     if (z >= 255 && z <= 355) {
       for (const px of [-240, -175, -110]) {
         if (Math.abs(x - px) < 5.2) return 'wood';
@@ -179,6 +251,9 @@ export class WorldManager {
     }
     if (x < -192 && x > -290 && z > -260 && z < 245) return 'sand';
     if (x > 850 && x < 950 && Math.abs(z) < 400) return 'sand';
+    if (x >= 1140 && x <= 1860 && z >= 940 && z <= 1780) {
+      if (x < 1220 || x > 1780 || z > 1700) return 'sand';
+    }
     if (Math.hypot(x + 520, z - 120) < 75) return 'sand';
     for (const rx of ROAD_X) {
       if (Math.abs(x - rx) < 10) return 'asphalt';
@@ -187,6 +262,7 @@ export class WorldManager {
       if (Math.abs(z - rz) < 10) return 'asphalt';
     }
     if (x > 330 && x < 530 && z > -40 && z < 340) return 'asphalt';
+    if (x >= 1030 && x <= 1920 && z >= -1240 && z <= -300) return 'asphalt';
     if (Math.abs(x) < 55 && z > -115 && z < -5) return 'grass';
     if (z < -370) return 'grass';
     return 'asphalt';
@@ -239,23 +315,25 @@ export class WorldManager {
     this.buildAirport();
     this.buildEmeraldHillsAndIsland();
     this.buildWynwoodAndOceanKeys();
+    this.buildMegaRegions();
     this.buildVegetationAndLights();
     this.buildSkyDetails();
   }
 
   private buildTerrainAndOcean(): void {
-    // Displaced high-detail terrain mesh covering [-1100..1100]
-    const segs = 128;
-    const size = 2200;
+    // Displaced high-detail terrain mesh covering [-2200..2200] (4.4km x 4.4km)
+    const segs = 176;
+    const size = 4400;
     const terrainGeo = new THREE.PlaneGeometry(size, size, segs, segs);
     terrainGeo.rotateX(-Math.PI / 2);
 
     const pos = terrainGeo.attributes.position;
     const colors = new Float32Array(pos.count * 3);
-    const colSand = new THREE.Color(0xe6ce9c);
-    const colGrass = new THREE.Color(0x47773f);
-    const colCity = new THREE.Color(0x7a7e79);
-    const colRock = new THREE.Color(0x61665e);
+    const colSand = new THREE.Color(0xe3cb98);
+    const colGrass = new THREE.Color(0x3f6b38);
+    const colMarsh = new THREE.Color(0x2d532d);
+    const colCity = new THREE.Color(0x747873);
+    const colRock = new THREE.Color(0x5b6058);
 
     for (let i = 0; i < pos.count; i++) {
       const x = pos.getX(i);
@@ -264,11 +342,20 @@ export class WorldManager {
       pos.setY(i, y);
 
       let c = colCity;
-      if (
+      if (y < 0.05) {
+        c = colSand;
+      } else if (x >= 1030 && x <= 1920 && z >= -1240 && z <= -300) {
+        c = colGrass;
+      } else if (x >= 1140 && x <= 1860 && z >= 940 && z <= 1780) {
+        c = x < 1220 || x > 1780 || z > 1700 ? colSand : colGrass;
+      } else if (z < -620 && x <= 200) {
+        c = colMarsh;
+      } else if (z < -620 && x > 200) {
+        c = y > 18 ? colRock : colGrass;
+      } else if (
         x < -190 ||
-        x > 845 ||
-        Math.hypot(x + 520, z - 120) < 78 ||
-        y < 0.05
+        (x > 845 && x < 980) ||
+        Math.hypot(x + 520, z - 120) < 78
       ) {
         c = colSand;
       } else if (
@@ -297,7 +384,7 @@ export class WorldManager {
     this.group.add(terrain);
 
     // Tropical Clearcoat Reflective Ocean Plane
-    const waterGeo = new THREE.PlaneGeometry(4400, 4400, 48, 48);
+    const waterGeo = new THREE.PlaneGeometry(8800, 8800, 64, 64);
     waterGeo.rotateX(-Math.PI / 2);
     const waterMat = new THREE.MeshPhysicalMaterial({
       color: 0x064f68,
@@ -1376,6 +1463,194 @@ export class WorldManager {
     }
   }
 
+  private buildMegaRegions(): void {
+    const bridgeGroup = new THREE.Group();
+    this.group.add(bridgeGroup);
+    const curbRed = new THREE.MeshStandardMaterial({ color: 0xd6362c, roughness: 0.7 });
+    const curbWhite = new THREE.MeshStandardMaterial({ color: 0xf4f2ec, roughness: 0.7 });
+
+    // 1. Seven-Mile Overseas Causeway Bridge (South x=815 z=[395..1185], East z=1175 x=[805..1240])
+    const segLenS = 40;
+    for (let z = 395; z < 1185; z += segLenS) {
+      const z1 = z;
+      const z2 = Math.min(1185, z + segLenS);
+      const zm = (z1 + z2) * 0.5;
+      const ym = this.getGroundHeight(815, zm);
+      const slope = Math.atan2(this.getGroundHeight(815, z2) - this.getGroundHeight(815, z1), z2 - z1);
+      const len = Math.hypot(z2 - z1, this.getGroundHeight(815, z2) - this.getGroundHeight(815, z1)) + 0.4;
+      const deck = new THREE.Mesh(new THREE.BoxGeometry(15, 0.75, len), this.palette.asphalt);
+      deck.position.set(815, ym - 0.3, zm);
+      deck.rotation.x = -slope;
+      deck.receiveShadow = true;
+      bridgeGroup.add(deck);
+      for (const s of [-7.3, 7.3]) {
+        const rail = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.85, len), this.palette.concreteTrim);
+        rail.position.set(815 + s, ym + 0.42, zm);
+        rail.rotation.x = -slope;
+        bridgeGroup.add(rail);
+      }
+      if (((z / segLenS) | 0) % 2 === 0) {
+        const pL = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 1.15, 10, 8), this.palette.concreteTrim);
+        pL.position.set(810, ym - 5.2, zm);
+        const pR = pL.clone();
+        pR.position.set(820, ym - 5.2, zm);
+        bridgeGroup.add(pL, pR);
+      }
+    }
+
+    for (let x = 805; x < 1240; x += 38) {
+      const x2 = Math.min(1240, x + 38);
+      const xm = (x + x2) * 0.5;
+      const ym = this.getGroundHeight(xm, 1175);
+      const slope = Math.atan2(this.getGroundHeight(x2, 1175) - this.getGroundHeight(x, 1175), x2 - x);
+      const len = Math.hypot(x2 - x, this.getGroundHeight(x2, 1175) - this.getGroundHeight(x, 1175)) + 0.4;
+      const deck = new THREE.Mesh(new THREE.BoxGeometry(len, 0.75, 15), this.palette.asphalt);
+      deck.position.set(xm, ym - 0.3, 1175);
+      deck.rotation.z = slope;
+      bridgeGroup.add(deck);
+      for (const s of [-7.3, 7.3]) {
+        const rail = new THREE.Mesh(new THREE.BoxGeometry(len, 0.85, 0.35), this.palette.concreteTrim);
+        rail.position.set(xm, ym + 0.42, 1175 + s);
+        rail.rotation.z = slope;
+        bridgeGroup.add(rail);
+      }
+    }
+
+    // 2. Northern Speedway Causeway Bridge (z = -420, x in [390..1080])
+    for (let x = 390; x < 1080; x += 40) {
+      const x2 = Math.min(1080, x + 40);
+      const xm = (x + x2) * 0.5;
+      const ym = this.getGroundHeight(xm, -420);
+      const slope = Math.atan2(this.getGroundHeight(x2, -420) - this.getGroundHeight(x, -420), x2 - x);
+      const len = Math.hypot(x2 - x, this.getGroundHeight(x2, -420) - this.getGroundHeight(x, -420)) + 0.4;
+      const deck = new THREE.Mesh(new THREE.BoxGeometry(len, 0.75, 15), this.palette.asphalt);
+      deck.position.set(xm, ym - 0.3, -420);
+      deck.rotation.z = slope;
+      bridgeGroup.add(deck);
+      for (const s of [-7.3, 7.3]) {
+        const rail = new THREE.Mesh(new THREE.BoxGeometry(len, 0.85, 0.35), this.palette.concreteTrim);
+        rail.position.set(xm, ym + 0.42, -420 + s);
+        rail.rotation.z = slope;
+        bridgeGroup.add(rail);
+      }
+    }
+
+    // 3. Sunhaven International Speedway Oval & Grandstand (x ~ 1480, z ~ -760)
+    const cxSp = 1480;
+    const czSp = -760;
+    const spY = 0.42;
+    const trackSegs = 48;
+    for (let i = 0; i < trackSegs; i++) {
+      const a1 = (i / trackSegs) * Math.PI * 2;
+      const a2 = ((i + 1) / trackSegs) * Math.PI * 2;
+      const rx = 285;
+      const rz = 215;
+      const x1 = cxSp + Math.cos(a1) * rx;
+      const z1 = czSp + Math.sin(a1) * rz;
+      const x2 = cxSp + Math.cos(a2) * rx;
+      const z2 = czSp + Math.sin(a2) * rz;
+      const xm = (x1 + x2) * 0.5;
+      const zm = (z1 + z2) * 0.5;
+      const segL = Math.hypot(x2 - x1, z2 - z1) + 1.5;
+      const ang = Math.atan2(z2 - z1, x2 - x1);
+
+      const seg = new THREE.Mesh(new THREE.BoxGeometry(segL, 0.16, 22), this.palette.asphalt);
+      seg.position.set(xm, spY, zm);
+      seg.rotation.y = -ang;
+      seg.receiveShadow = true;
+      bridgeGroup.add(seg);
+
+      const curb = new THREE.Mesh(
+        new THREE.BoxGeometry(segL, 0.22, 1.4),
+        i % 2 === 0 ? curbRed : curbWhite
+      );
+      curb.position.set(xm - Math.sin(ang) * 11.4, spY + 0.04, zm + Math.cos(ang) * 11.4);
+      curb.rotation.y = -ang;
+      bridgeGroup.add(curb);
+    }
+
+    // Speedway Checkered Start/Finish Gantry & Spectator Grandstand
+    const gantryPostMat = new THREE.MeshStandardMaterial({ color: 0x262e38, metalness: 0.75, roughness: 0.3 });
+    for (const sx of [-13, 13]) {
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.38, 8.5, 8), gantryPostMat);
+      post.position.set(cxSp, spY + 4.25, czSp + 215 + sx);
+      bridgeGroup.add(post);
+    }
+    const gantryBanner = new THREE.Mesh(
+      new THREE.BoxGeometry(2.6, 2.4, 27),
+      this.palette.billboardMaterials[1]
+    );
+    gantryBanner.position.set(cxSp, spY + 7.8, czSp + 215);
+    bridgeGroup.add(gantryBanner);
+
+    const stand = new THREE.Mesh(new THREE.BoxGeometry(72, 10, 18), this.palette.concreteTrim);
+    stand.position.set(cxSp, spY + 5, czSp + 245);
+    stand.castShadow = true;
+    bridgeGroup.add(stand);
+    this.addCollider(cxSp, spY + 5, czSp + 245, 72, 12, 18, 'speedway_stand');
+
+    // 4. Key Sunhaven Tropical Resort Island Buildings & Pier (Southeast: x ~ [1250..1750], z ~ [1050..1680])
+    const resortSpecs: [number, number, number, number, number][] = [
+      [1350, 1220, 32, 26, 48],
+      [1480, 1180, 36, 28, 62],
+      [1610, 1240, 28, 24, 38],
+      [1420, 1420, 26, 24, 28],
+      [1580, 1440, 30, 24, 34],
+      [1340, 1580, 22, 20, 18],
+      [1520, 1600, 24, 22, 22],
+    ];
+    resortSpecs.forEach(([bx, bz, bw, bd, bh], idx) => {
+      const by = this.getGroundHeight(bx, bz);
+      if (bh >= 35) {
+        const res = this.architect.buildTower(
+          idx % 2 === 0 ? 'octagonal' : 'stepped',
+          bx,
+          bz,
+          bw,
+          bd,
+          bh,
+          idx
+        );
+        this.group.add(res.group);
+        for (const c of res.colliderBoxes) this.addCollider(c.cx, c.cy, c.cz, c.w, c.h, c.d, 'resort');
+      } else {
+        const res = this.architect.buildUniqueBuilding(
+          idx % 2 === 0 ? 'art_deco' : 'mediterranean',
+          bx,
+          by,
+          bz,
+          bw,
+          bd,
+          bh,
+          idx
+        );
+        this.group.add(res.group);
+        for (const c of res.colliderBoxes) this.addCollider(c.cx, c.cy, c.cz, c.w, c.h, c.d, 'resort');
+      }
+    });
+
+    // Key Sunhaven main resort avenue & boardwalk
+    const ksRoad = new THREE.Mesh(new THREE.BoxGeometry(560, 0.16, 16), this.palette.asphalt);
+    ksRoad.position.set(1490, 0.42, 1175);
+    const ksCross = new THREE.Mesh(new THREE.BoxGeometry(16, 0.16, 540), this.palette.asphalt);
+    ksCross.position.set(1480, 0.42, 1360);
+    const ksBoardwalk = new THREE.Mesh(new THREE.BoxGeometry(8, 0.3, 560), this.palette.woodPlank);
+    ksBoardwalk.position.set(1740, 0.46, 1360);
+    bridgeGroup.add(ksRoad, ksCross, ksBoardwalk);
+
+    // 5. Everglades Bayou Wooden Plank Highway & Stilt Cabins (Northbound x = -240, z = [-620..-1550])
+    const bayouRoad = new THREE.Mesh(new THREE.BoxGeometry(14, 0.35, 960), this.palette.woodPlank);
+    bayouRoad.position.set(-240, 1.0, -1100);
+    bridgeGroup.add(bayouRoad);
+    for (let i = 0; i < 6; i++) {
+      const bz = -760 - i * 145;
+      const bx = i % 2 === 0 ? -275 : -205;
+      const cabin = this.architect.buildUniqueBuilding('craftsman', bx, 1.0, bz, 14, 12, 5.5, i);
+      this.group.add(cabin.group);
+      for (const c of cabin.colliderBoxes) this.addCollider(c.cx, c.cy, c.cz, c.w, c.h, c.d, 'bayou_cabin');
+    }
+  }
+
   private createPalmCrownGeometry(): THREE.BufferGeometry {
     const positions: number[] = [];
     const normals: number[] = [];
@@ -1423,8 +1698,13 @@ export class WorldManager {
   }
 
   private buildVegetationAndLights(): void {
-    // Collect palm tree coordinates along beach, park, suburbs, roads, island
-    const spots: THREE.Vector3[] = [];
+    // Collect palm tree coordinates along beach, park, suburbs, roads, island, Bayside foreground, and Key Sunhaven
+    const spots: THREE.Vector3[] = [
+      new THREE.Vector3(-118, 0, -34),
+      new THREE.Vector3(-118, 0, -6),
+      new THREE.Vector3(-148, 0, -34),
+      new THREE.Vector3(-148, 0, -6),
+    ];
     for (let z = -230; z <= 220; z += 26) {
       spots.push(new THREE.Vector3(-196, 0, z));
       spots.push(new THREE.Vector3(-214, 0, z + 10));
@@ -1447,6 +1727,11 @@ export class WorldManager {
     for (let z = -340; z <= 340; z += 32) {
       spots.push(new THREE.Vector3(860, 0, z));
       spots.push(new THREE.Vector3(824, 0, z + 16));
+    }
+    // Key Sunhaven Southern Resort Island palms
+    for (let z = 1040; z <= 1660; z += 45) {
+      spots.push(new THREE.Vector3(1720, 0, z));
+      spots.push(new THREE.Vector3(1270, 0, z));
     }
     // Secret island palms
     for (let i = 0; i < 8; i++) {

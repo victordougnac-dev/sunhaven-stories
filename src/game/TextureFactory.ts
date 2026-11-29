@@ -303,35 +303,69 @@ export class TextureFactory {
   }
 
   private createArtDecoTexture(wall: string, trim: string, accent: string): THREE.CanvasTexture {
-    const [c, ctx] = createCanvas(256, 256);
+    const [c, ctx] = createCanvas(512, 512);
     ctx.fillStyle = wall;
-    ctx.fillRect(0, 0, 256, 256);
+    ctx.fillRect(0, 0, 512, 512);
 
-    // Fluted vertical Art Deco pilasters
-    ctx.fillStyle = trim;
-    for (const x of [0, 78, 170, 244]) {
-      ctx.fillRect(x, 0, 12, 256);
+    // Subtle plaster noise & coastal weathering
+    for (let i = 0; i < 4500; i++) {
+      ctx.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.08)' : 'rgba(40,32,24,0.06)';
+      ctx.fillRect(Math.random() * 512, Math.random() * 512, 2, 2);
     }
 
-    // Horizontal Art Deco speedlines
-    ctx.fillStyle = accent;
-    ctx.fillRect(0, 118, 256, 7);
-    ctx.fillRect(0, 240, 256, 8);
+    // Fluted vertical limestone Art Deco pilasters
+    ctx.fillStyle = trim;
+    for (const x of [0, 156, 340, 488]) {
+      ctx.fillRect(x, 0, 24, 512);
+    }
 
-    // Rounded-corner coastal windows with horizontal eyebrow shades
+    // Horizontal Art Deco speedlines with subtle shadow undercut
+    ctx.fillStyle = accent;
+    ctx.fillRect(0, 236, 512, 12);
+    ctx.fillRect(0, 480, 512, 14);
+    ctx.fillStyle = 'rgba(0,0,0,0.14)';
+    ctx.fillRect(0, 248, 512, 6);
+
+    // Recessed architectural windows with deep interiors, blinds & glass sheen
     for (let r = 0; r < 2; r++) {
       for (let col = 0; col < 3; col++) {
-        const x = 22 + col * 80;
-        const y = 26 + r * 120;
+        const x = 44 + col * 160;
+        const y = 52 + r * 240;
+        ctx.fillStyle = 'rgba(25,20,16,0.14)';
+        ctx.fillRect(x - 10, y + 124, 120, 18);
+
         ctx.fillStyle = trim;
-        ctx.fillRect(x - 5, y - 8, 60, 7);
-        ctx.fillStyle = '#244559';
-        ctx.fillRect(x, y, 50, 62);
-        ctx.fillStyle = 'rgba(200,240,255,0.22)';
-        ctx.fillRect(x + 4, y + 4, 16, 54);
-        ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 3;
-        ctx.strokeRect(x, y, 50, 62);
+        ctx.fillRect(x - 10, y - 16, 120, 14);
+
+        const grd = ctx.createLinearGradient(x, y, x, y + 124);
+        grd.addColorStop(0, '#365b73');
+        grd.addColorStop(0.55, '#192d3d');
+        grd.addColorStop(1, '#0e1923');
+        ctx.fillStyle = grd;
+        ctx.fillRect(x, y, 100, 124);
+
+        if ((r + col) % 2 === 1) {
+          ctx.fillStyle = 'rgba(255, 224, 170, 0.24)';
+          ctx.fillRect(x + 8, y + 8, 84, 42);
+        }
+
+        ctx.fillStyle = 'rgba(220,242,255,0.22)';
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x + 58, y);
+        ctx.lineTo(x, y + 86);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = '#ece6de';
+        ctx.lineWidth = 6;
+        ctx.strokeRect(x, y, 100, 124);
+        ctx.beginPath();
+        ctx.moveTo(x + 50, y);
+        ctx.lineTo(x + 50, y + 124);
+        ctx.moveTo(x, y + 62);
+        ctx.lineTo(x + 100, y + 62);
+        ctx.stroke();
       }
     }
     return this.track(makeTexture(c, 1, 1, true));
@@ -648,30 +682,29 @@ export class TextureFactory {
 
   private createPlazaTileTexture(): THREE.CanvasTexture {
     const [c, ctx] = createCanvas(512, 512);
-    ctx.fillStyle = '#7e7365'; // recessed mortar groove
+    ctx.fillStyle = '#a39788';
     ctx.fillRect(0, 0, 512, 512);
-    const step = 64;
-    for (let gx = 0; gx < 8; gx++) {
-      for (let gy = 0; gy < 8; gy++) {
-        const x = gx * step;
-        const y = gy * step;
-        const isBorder = gx === 0 || gy === 0;
-        const jitter = Math.floor((Math.random() - 0.5) * 18);
-        if (isBorder) {
-          ctx.fillStyle = `rgb(${176 + jitter},${148 + jitter},${124 + jitter})`;
-        } else {
-          ctx.fillStyle = `rgb(${202 + jitter},${189 + jitter},${168 + jitter})`;
-        }
-        ctx.fillRect(x + 2, y + 2, step - 3, step - 3);
-        ctx.fillStyle = 'rgba(255,250,242,0.14)';
-        ctx.fillRect(x + 2, y + 2, step - 3, 2);
+    const cols = 16;
+    const rows = 16;
+    const pw = 512 / cols;
+    const ph = 512 / rows;
+    for (let gy = 0; gy < rows; gy++) {
+      const off = (gy % 2) * (pw * 0.5);
+      for (let gx = -1; gx <= cols; gx++) {
+        const x = gx * pw + off;
+        const y = gy * ph;
+        const jitter = Math.floor((Math.random() - 0.5) * 16);
+        const warm = (gx + gy) % 7 === 0 ? 6 : 0;
+        ctx.fillStyle = `rgb(${182 + jitter + warm},${171 + jitter},${156 + jitter - warm})`;
+        ctx.fillRect(x + 1, y + 1, pw - 2, ph - 2);
       }
     }
-    for (let i = 0; i < 6500; i++) {
-      ctx.fillStyle = Math.random() > 0.45 ? 'rgba(255,248,236,0.08)' : 'rgba(54,44,34,0.09)';
+    // Natural stone micro-grain & subtle weather wear
+    for (let i = 0; i < 9000; i++) {
+      ctx.fillStyle = Math.random() > 0.48 ? 'rgba(255,248,236,0.07)' : 'rgba(38,30,22,0.08)';
       ctx.fillRect(Math.random() * 512, Math.random() * 512, 2, 2);
     }
-    return this.track(makeTexture(c, 22, 22, true));
+    return this.track(makeTexture(c, 58, 58, true));
   }
 
   private createBrickTexture(baseHex: string): THREE.CanvasTexture {

@@ -161,6 +161,19 @@ export class BuildingArchitect {
 
     if (archetype === 'art_deco') {
       const mat = this.palette.artDecoMaterials[variantIdx % this.palette.artDecoMaterials.length];
+      // Stone base plinth & recessed ground-floor glass storefront
+      const plinth = new THREE.Mesh(
+        new THREE.BoxGeometry(w + 0.6, 0.9, d + 0.6),
+        new THREE.MeshStandardMaterial({ color: 0x625d56, roughness: 0.85 })
+      );
+      plinth.position.set(x, baseY + 0.45, z);
+      plinth.receiveShadow = true;
+      g.add(plinth);
+
+      const storefront = new THREE.Mesh(new THREE.BoxGeometry(w + 0.16, 3.1, d + 0.16), glassMat);
+      storefront.position.set(x, baseY + 1.8, z);
+      g.add(storefront);
+
       // Main stepped Art Deco body
       const main = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
       main.position.set(x, baseY + h * 0.5, z);
@@ -168,35 +181,47 @@ export class BuildingArchitect {
       main.receiveShadow = true;
       g.add(main);
 
-      // Stepped ziggurat central tower crown
+      // Stepped ziggurat central tower crown & cornice cap
       const tower = new THREE.Mesh(new THREE.BoxGeometry(w * 0.44, h * 0.34, d * 0.72), mat);
       tower.position.set(x, baseY + h + h * 0.17, z);
       tower.castShadow = true;
       g.add(tower);
 
-      // Vertical fluted center fin & eyebrow marquee
-      const fin = new THREE.Mesh(new THREE.BoxGeometry(1.4, h * 1.38, d * 0.85), trimMat);
-      fin.position.set(x, baseY + h * 0.69, z);
-      g.add(fin);
+      const cornice = new THREE.Mesh(new THREE.BoxGeometry(w + 0.8, 0.55, d + 0.8), trimMat);
+      cornice.position.set(x, baseY + h - 0.15, z);
+      g.add(cornice);
+
+      // Fluted architectural pilasters on corners and center
+      for (const px of [-w * 0.46, 0, w * 0.46]) {
+        const fin = new THREE.Mesh(new THREE.BoxGeometry(0.95, h * 1.12, d + 0.34), trimMat);
+        fin.position.set(x + px, baseY + h * 0.56, z);
+        fin.castShadow = true;
+        g.add(fin);
+      }
 
       const eyebrow = new THREE.Mesh(
-        new THREE.BoxGeometry(w + 1.4, 0.32, d + 1.4),
-        new THREE.MeshStandardMaterial({ color: 0xff7b6b, roughness: 0.5 })
+        new THREE.BoxGeometry(w + 1.5, 0.34, d + 1.5),
+        metalMat
       );
-      eyebrow.position.set(x, baseY + 3.4, z);
+      eyebrow.position.set(x, baseY + 3.45, z);
       eyebrow.castShadow = true;
       g.add(eyebrow);
+
+      // Rooftop HVAC mechanical units
+      const hvac = new THREE.Mesh(new THREE.BoxGeometry(w * 0.22, 1.3, d * 0.22), metalMat);
+      hvac.position.set(x - w * 0.28, baseY + h + 0.65, z + d * 0.18);
+      g.add(hvac);
 
       // Neon Ocean Drive roofline strip
       const nCol = neonColor ?? (variantIdx % 2 === 0 ? 0x1fd1c5 : 0xff6b4a);
       const neonMat = new THREE.MeshStandardMaterial({
         color: nCol,
         emissive: nCol,
-        emissiveIntensity: 1.4,
+        emissiveIntensity: 1.5,
       });
       this.neonSignMats.push(neonMat);
-      const neonTrim = new THREE.Mesh(new THREE.BoxGeometry(w + 0.3, 0.28, d + 0.3), neonMat);
-      neonTrim.position.set(x, baseY + h + 0.15, z);
+      const neonTrim = new THREE.Mesh(new THREE.BoxGeometry(w + 0.42, 0.24, d + 0.42), neonMat);
+      neonTrim.position.set(x, baseY + h + 0.2, z);
       g.add(neonTrim);
 
       colliders.push({ cx: x, cy: baseY + h * 0.5, cz: z, w, h: h + 5, d });
