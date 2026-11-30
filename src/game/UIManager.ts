@@ -1,4 +1,5 @@
 import type { EasterEggDef, GameSettings, Interactable, QualityPreset, TimeMode, WeatherMode } from './types';
+import sunhavenShowcaseUrl from '../assets/sunhaven_4k_people.jpg';
 
 export interface UICallbacks {
   onPlay: () => void;
@@ -67,6 +68,9 @@ export class UIManager {
   constructor(settings: GameSettings, cb: UICallbacks) {
     this.settings = { ...settings };
     this.cb = cb;
+    this.loadingScreen.style.backgroundImage = `linear-gradient(180deg, rgba(10,18,28,0.62) 0%, rgba(10,18,28,0.82) 100%), url("${sunhavenShowcaseUrl}")`;
+    this.loadingScreen.style.backgroundSize = 'cover';
+    this.loadingScreen.style.backgroundPosition = 'center';
     this.bindEvents();
     this.syncSettingsUI();
   }

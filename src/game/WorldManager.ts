@@ -1440,10 +1440,12 @@ export class WorldManager {
     // Coastal Highway Billboards along Downtown, Airport & Causeway
     const poleMat = new THREE.MeshStandardMaterial({ color: 0x38424d, metalness: 0.7, roughness: 0.4 });
     const bbSpots: [number, number, number, number][] = [
+      [-96, -34, 0, -Math.PI * 0.36],
       [345, -104, 0, 0],
       [510, -104, 1, 0],
       [-55, -260, 2, Math.PI * 0.5],
       [195, 138, 0, Math.PI * 0.25],
+      [740, -102, 0, Math.PI * 0.2],
     ];
     for (const [bx, bz, mIdx, ry] of bbSpots) {
       const by = this.getGroundHeight(bx, bz);
@@ -1451,10 +1453,10 @@ export class WorldManager {
       const post = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.52, 9, 8), poleMat);
       post.position.y = 4.5;
       const board = new THREE.Mesh(
-        new THREE.BoxGeometry(14, 6.2, 0.5),
+        new THREE.BoxGeometry(14, 7.8, 0.48),
         this.palette.billboardMaterials[mIdx % this.palette.billboardMaterials.length]
       );
-      board.position.y = 10.6;
+      board.position.y = 11.4;
       board.castShadow = true;
       bg.add(post, board);
       bg.position.set(bx, by, bz);

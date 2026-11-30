@@ -26,8 +26,8 @@ const NPC_TEMPLATES = [
   {
     role: 'Tourist',
     names: ['Liam', 'Sofia', 'Noah', 'Camila'],
-    shirts: [0xff8a65, 0x4dd0e1, 0xffd54f, 0xf06292],
-    pants: [0xd7ccc8, 0x546e7a, 0xf5f5f5],
+    shirts: [0xf4efe6, 0xb9502e, 0xe8d9c5, 0xd8a882],
+    pants: [0x294b73, 0x3b638f, 0xd7ccc8, 0x1b293b],
     lines: [
       'First time in Sunhaven! Have you visited the Palm Beach boardwalk yet?',
       'I heard there are 16 hidden secrets scattered across the island.',
@@ -37,7 +37,7 @@ const NPC_TEMPLATES = [
   {
     role: 'Office Worker',
     names: ['Marcus', 'Claire', 'Devon', 'Nadia'],
-    shirts: [0xffffff, 0xcfd8dc, 0x90caf9],
+    shirts: [0xffffff, 0xe6e8eb, 0xd0dfe8],
     jackets: [0x263238, 0x37474f, 0x1c2833],
     pants: [0x1c222a, 0x2c3e50],
     lines: [
@@ -49,8 +49,8 @@ const NPC_TEMPLATES = [
   {
     role: 'Beachgoer',
     names: ['Maya', 'Kai', 'Tessa', 'Leo'],
-    shirts: [0xff6b4a, 0x1fd1c5, 0xffb84d],
-    pants: [0xf4e3b2, 0x2980b9],
+    shirts: [0xf2ece1, 0xc25b38, 0x4b746f, 0xe2c799],
+    pants: [0x3d6791, 0x1f344d, 0xded3be],
     lines: [
       'Water is crystal clear today! Swim out past the reef if you dare.',
       'The Sunset Cafe makes the best iced espresso on Bayside Promenade.',

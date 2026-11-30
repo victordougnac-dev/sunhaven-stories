@@ -40,12 +40,12 @@ export class PlayerController {
 
   constructor(scene: THREE.Scene) {
     this.rig = buildHumanoidRig({
-      skinColor: 0xd99b78,
-      shirtColor: 0xf4f4f2,
-      jacketColor: 0x1a7f8e, // signature coastal teal jacket
-      pantsColor: 0x263242,
-      shoeColor: 0xeaeaea,
-      hairColor: 0x241a14,
+      skinColor: 0xcf8e68,
+      shirtColor: 0xf4efe6,
+      jacketColor: 0xb9502e, // terracotta coastal linen overshirt
+      pantsColor: 0x1b293b,
+      shoeColor: 0xe6e4de,
+      hairColor: 0x1e1510,
       sunglasses: true,
     });
     this.rig.root.position.copy(this.position);

@@ -182,34 +182,34 @@ function getHumanoidTextures(): HumanoidTextures {
     tex.wrapS = THREE.RepeatWrapping;
     tex.wrapT = THREE.RepeatWrapping;
     tex.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+    tex.anisotropy = 8;
     tex.needsUpdate = true;
     return tex;
   };
 
-  const clothMap = mkTex(256, 256, (ctx) => {
+  const clothMap = mkTex(1024, 1024, (ctx) => {
     ctx.fillStyle = '#efefef';
-    ctx.fillRect(0, 0, 256, 256);
-    for (let y = 0; y < 256; y += 2) {
-      ctx.fillStyle = y % 4 === 0 ? 'rgba(0,0,0,0.035)' : 'rgba(255,255,255,0.035)';
-      ctx.fillRect(0, y, 256, 1);
+    ctx.fillRect(0, 0, 1024, 1024);
+    for (let y = 0; y < 1024; y += 3) {
+      ctx.fillStyle = y % 6 === 0 ? 'rgba(0,0,0,0.035)' : 'rgba(255,255,255,0.035)';
+      ctx.fillRect(0, y, 1024, 1.5);
     }
-    for (let x = 0; x < 256; x += 2) {
-      ctx.fillStyle = x % 4 === 0 ? 'rgba(0,0,0,0.03)' : 'rgba(255,255,255,0.02)';
-      ctx.fillRect(x, 0, 1, 256);
+    for (let x = 0; x < 1024; x += 3) {
+      ctx.fillStyle = x % 6 === 0 ? 'rgba(0,0,0,0.03)' : 'rgba(255,255,255,0.02)';
+      ctx.fillRect(x, 0, 1.5, 1024);
     }
-    // Natural garment tension folds across upper back & waist
-    for (let k = 0; k < 7; k++) {
-      ctx.strokeStyle = k % 2 === 0 ? 'rgba(0,0,0,0.055)' : 'rgba(255,255,255,0.07)';
-      ctx.lineWidth = 4;
+    // Natural linen weave slubbing & soft tension drapes
+    for (let k = 0; k < 14; k++) {
+      ctx.strokeStyle = k % 2 === 0 ? 'rgba(0,0,0,0.045)' : 'rgba(255,255,255,0.06)';
+      ctx.lineWidth = 10;
       ctx.beginPath();
-      ctx.moveTo(40 + k * 24, 30);
-      ctx.quadraticCurveTo(128, 120 + (k - 3) * 14, 210 - k * 14, 230);
+      ctx.moveTo(80 + k * 64, 90);
+      ctx.quadraticCurveTo(512, 460 + (k - 7) * 44, 920 - k * 42, 920);
       ctx.stroke();
     }
-    // Center back yoke seam
-    ctx.fillStyle = 'rgba(0,0,0,0.09)';
-    ctx.fillRect(127, 0, 2, 256);
-    ctx.fillRect(0, 210, 256, 2);
+    ctx.fillStyle = 'rgba(0,0,0,0.08)';
+    ctx.fillRect(510, 0, 4, 1024);
+    ctx.fillRect(0, 840, 1024, 4);
   }, true);
 
   const clothBump = mkTex(128, 128, (ctx) => {
@@ -481,6 +481,15 @@ export function buildHumanoidRig(appearance: HumanoidAppearance): HumanoidRig {
     collar.rotation.x = Math.PI * 0.5 + 0.18;
     collar.position.set(0, 0.322, 0.002);
     chest.add(collar);
+
+    // Coastal silver necklace chain visible inside open linen collar
+    const chain = new THREE.Mesh(
+      new THREE.TorusGeometry(0.064, 0.0032, 6, 18),
+      new THREE.MeshStandardMaterial({ color: 0xe2e6eb, metalness: 0.92, roughness: 0.18 })
+    );
+    chain.rotation.x = Math.PI * 0.5 + 0.42;
+    chain.position.set(0, 0.295, 0.014);
+    chest.add(chain);
   }
 
   // Anatomical Neck + Vertex-Sculpted Head

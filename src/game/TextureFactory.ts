@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import sunhavenShowcaseUrl from '../assets/sunhaven_4k_people.jpg';
 
 function createCanvas(w: number, h: number): [HTMLCanvasElement, CanvasRenderingContext2D] {
   const canvas = document.createElement('canvas');
@@ -247,17 +248,32 @@ export class TextureFactory {
       });
     });
 
+    const showcaseTex = new THREE.TextureLoader().load(sunhavenShowcaseUrl);
+    showcaseTex.colorSpace = THREE.SRGBColorSpace;
+    showcaseTex.anisotropy = 8;
+    this.textures.push(showcaseTex);
+
     const billboardSpecs = [
       { bg: '#0c2338', title: 'VISIT SUNHAVEN', sub: 'OCEAN DRIVE & CORAL KEYS', col: '#1fd1c5' },
       { bg: '#26141a', title: 'SOLARIS GT', sub: 'COASTAL PERFORMANCE MOTORS', col: '#ff6b4a' },
       { bg: '#152218', title: 'SUNBIRD AIR', sub: 'DAILY ISLAND CHARTERS', col: '#ffb84d' },
     ];
-    const billboardMaterials = billboardSpecs.map((b) => {
+    const billboardMaterials = billboardSpecs.map((b, idx) => {
+      if (idx === 0) {
+        return new THREE.MeshStandardMaterial({
+          map: showcaseTex,
+          emissive: new THREE.Color(0xffffff),
+          emissiveMap: showcaseTex,
+          emissiveIntensity: 0.42,
+          roughness: 0.32,
+        });
+      }
+      const tex = this.createBillboardTexture(b.bg, b.title, b.sub, b.col);
       return new THREE.MeshStandardMaterial({
-        map: this.createBillboardTexture(b.bg, b.title, b.sub, b.col),
+        map: tex,
         emissive: new THREE.Color(0xffffff),
-        emissiveMap: this.createBillboardTexture(b.bg, b.title, b.sub, b.col),
-        emissiveIntensity: 0.25,
+        emissiveMap: tex,
+        emissiveIntensity: 0.28,
         roughness: 0.4,
       });
     });
